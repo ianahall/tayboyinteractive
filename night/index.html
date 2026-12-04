@@ -300,8 +300,8 @@
   footer a { color: inherit; text-decoration: underline; text-underline-offset: .25em; }
   .panel a:hover, .panel a:focus-visible { background: color-mix(in srgb, var(--gel) 25%, transparent); box-shadow: 0 0 24px var(--gel), inset 0 0 18px color-mix(in srgb, var(--gel) 45%, transparent); outline: none; }
   .panel a:focus-visible { outline: 2px solid var(--gel-hot); outline-offset: 3px; }
-  /* a second store beside the main link: no frame, lifted over the panel-wide click area */
-  .panel a.also { position: relative; z-index: 3; margin-top: 4px; border-color: transparent; }
+  /* a second store beside the main link, framed the same, and lifted over the panel-wide click area */
+  .panel a.also { position: relative; z-index: 3; margin-top: 8px; }
   .panel a.also::after { content: none; }
 
   footer b { color: var(--blue-hot); font-weight: 400; text-shadow: 0 0 8px rgba(143,192,255,.8), 0 0 22px rgba(42,108,255,.6); }
