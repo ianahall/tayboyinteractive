@@ -300,6 +300,9 @@
   footer a { color: inherit; text-decoration: underline; text-underline-offset: .25em; }
   .panel a:hover, .panel a:focus-visible { background: color-mix(in srgb, var(--gel) 25%, transparent); box-shadow: 0 0 24px var(--gel), inset 0 0 18px color-mix(in srgb, var(--gel) 45%, transparent); outline: none; }
   .panel a:focus-visible { outline: 2px solid var(--gel-hot); outline-offset: 3px; }
+  /* a second store beside the main link: no frame, lifted over the panel-wide click area */
+  .panel a.also { position: relative; z-index: 3; margin-top: 4px; border-color: transparent; }
+  .panel a.also::after { content: none; }
 
   footer b { color: var(--blue-hot); font-weight: 400; text-shadow: 0 0 8px rgba(143,192,255,.8), 0 0 22px rgba(42,108,255,.6); }
   footer { padding-block: 22px 56px; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 13px; letter-spacing: .22em; text-transform: uppercase; color: var(--dim); border-top: 1px solid rgba(143,192,255,.18); }
@@ -362,7 +365,8 @@
       <article class="panel cheddar" id="cheddar">
         <div class="head"><img class="icon" src="/assets/cheddar-icon.png" alt="" width="256" height="256"><h2>Cheddar</h2></div>
         <p>A cool camera built for your creative kid. Kids snap photos with their voice, then turn them into stories, silly voices, scavenger hunts and games, all made from their own pictures, all on the phone. Simple enough for a three-year-old. No ads, no tracking, and photos stay on the device.</p>
-        <a href="https://play.google.com/store/apps/details?id=com.cheddarcam.android">Get it on Google Play</a>
+        <a href="https://apps.apple.com/us/app/cheddar-creative-kids-camera/id6837011205">Download on the App Store</a>
+        <a class="also" href="https://play.google.com/store/apps/details?id=com.cheddarcam.android">Get it on Google Play</a>
       </article>
       <article class="panel dailies" id="dailies">
         <div class="head"><img class="icon" src="/assets/dailies-icon.png" alt="" width="256" height="256"><h2>Dailies</h2></div>
