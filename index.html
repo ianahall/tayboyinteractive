@@ -47,6 +47,10 @@
   .proof > .label { grid-row: 1; } .proof > .print { grid-row: 2; } .proof > .margin { grid-row: 3; }
   .proof .edge { position: absolute; left: 0; right: 0; top: -13px; width: 100%; height: 14px; display: block; }
   .proof.first .edge { display: none; }
+  /* phones: when the browser's bars slide away the screen grows taller than the last sheet, and the page ends before
+     it reaches the top. Paper above it fills the difference, so the sheet before never shows over it */
+  .proof.last::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: calc(100lvh - 100svh); background: var(--paper); }
+  .proof.last .edge { top: calc(-13px - (100lvh - 100svh)); }
   .proof::after { content: ""; position: absolute; inset: 0; background: var(--text); opacity: calc(var(--cover, 0) * .18); pointer-events: none; }
   /* the sheet being covered steps back a hair as the next is laid over it */
   @media (prefers-reduced-motion: no-preference) { .proof { transform: scale(calc(1 - var(--cover, 0) * .035)); transform-origin: 50% 40%; } }
@@ -201,7 +205,7 @@
 </main>
 
 <span class="mark" id="hello"></span>
-<footer class="proof">
+<footer class="proof last">
   <svg class="edge" viewBox="0 0 1440 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14 0 6.2 L12 5.7 L24 5.0 L36 4.6 L48 4.8 L60 5.2 L72 5.4 L84 5.4 L96 5.5 L108 6.1 L120 7.2 L132 8.3 L144 9.1 L156 9.3 L168 9.2 L180 9.2 L192 9.4 L204 9.6 L216 9.4 L228 8.8 L240 8.1 L252 7.8 L264 8.2 L276 8.7 L288 9.2 L300 9.3 L312 9.3 L324 9.5 L336 10.1 L348 10.6 L360 10.6 L372 10.0 L384 9.0 L396 8.3 L408 7.8 L420 7.6 L432 7.1 L444 6.3 L456 5.6 L468 5.4 L480 5.7 L492 6.3 L504 6.7 L516 6.6 L528 6.3 L540 6.1 L552 6.2 L564 6.3 L576 5.9 L588 5.0 L600 4.0 L612 3.4 L624 3.3 L636 3.5 L648 3.8 L660 3.7 L672 3.7 L684 4.1 L696 5.0 L708 6.0 L720 6.7 L732 6.7 L744 6.4 L756 6.3 L768 6.4 L780 6.6 L792 6.6 L804 6.2 L816 5.7 L828 5.7 L840 6.3 L852 7.3 L864 8.1 L876 8.5 L888 8.8 L900 9.2 L912 9.9 L924 10.6 L936 10.8 L948 10.4 L960 9.6 L972 9.0 L984 8.8 L996 8.8 L1008 8.8 L1020 8.4 L1032 8.0 L1044 8.0 L1056 8.5 L1068 9.3 L1080 9.7 L1092 9.7 L1104 9.2 L1116 8.8 L1128 8.6 L1140 8.5 L1152 8.0 L1164 7.1 L1176 5.9 L1188 5.1 L1200 4.8 L1212 5.0 L1224 5.1 L1236 5.0 L1248 4.8 L1260 4.9 L1272 5.4 L1284 6.0 L1296 6.3 L1308 6.0 L1320 5.3 L1332 4.7 L1344 4.4 L1356 4.4 L1368 4.3 L1380 3.8 L1392 3.3 L1404 3.3 L1416 3.8 L1428 4.8 L1440 5.7 L1440 14Z" fill="#ebe5d6"/></svg>
   <h2 class="sr-only">Say hello</h2>
   
@@ -296,9 +300,15 @@
   function cutAll() { prints.forEach(cut); }
 
   var proofs = Array.prototype.slice.call(document.querySelectorAll(".proof"));
+  /* the screen's height with the browser's bars showing (100svh). On phones innerHeight grows and shrinks as the bars
+     slide away and back; measuring sheets against it moved a held sheet by the bars' height mid-scroll */
+  var probe = document.createElement("div");
+  probe.style.cssText = "position:absolute;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none";
+  document.body.appendChild(probe);
+  function screenH() { return probe.offsetHeight || window.innerHeight; }
   /* a sheet taller than the screen scrolls through first, then holds while the next is laid over it */
   function size() {
-    var vh = window.innerHeight;
+    var vh = screenH();
     proofs.forEach(function (p) { p.style.setProperty("--stick", Math.min(0, vh - p.offsetHeight) + "px"); });
     /* when every sheet fits the screen, the page moves a whole sheet at a time */
     document.documentElement.classList.toggle("fits", window.innerWidth > 760 && proofs.every(function (p) { return p.offsetHeight <= vh + 1; }));
@@ -307,10 +317,12 @@
   var ticking = false;
   function cover() {
     ticking = false;
-    var vh = window.innerHeight;
+    var vh = screenH();
+    /* read every sheet's place before writing any style, so the browser lays the page out once a frame, not per sheet */
+    var tops = proofs.map(function (p) { return p.getBoundingClientRect().top; });
     proofs.forEach(function (p, i) {
       var next = proofs[i + 1];
-      var c = next ? Math.max(0, Math.min(1, (vh - next.getBoundingClientRect().top) / vh)) : 0;
+      var c = next ? Math.max(0, Math.min(1, (vh - tops[i + 1]) / vh)) : 0;
       p.style.setProperty("--cover", c.toFixed(3));
       /* once the sheet being laid on has landed, its pieces are pushed home */
       if (next && c > .97) next.querySelector(".print").classList.remove("loose");
